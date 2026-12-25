@@ -25,11 +25,11 @@ namespace CargoTracking.Controllers
         {
             var originCity = await _context.Cities.FindAsync(dto.OriginCityId);
             if (originCity == null)
-                return BadRequest("Çıkış şehri bulunamadı.");
+                return BadRequest(new { Mesaj = "Çıkış şehri bulunamadı." });
 
             var destinationCity = await _context.Cities.FindAsync(dto.DestinationCityId);
             if (destinationCity == null)
-                return BadRequest("Varış şehri bulunamadı.");
+                return BadRequest(new { Mesaj = "Varış şehri bulunamadı." });
 
             var now = DateTime.UtcNow;
             var shipment = new Shipment
@@ -65,7 +65,7 @@ namespace CargoTracking.Controllers
         {
             var result = await GetTrackingAsync(trackingNumber);
             if (result == null)
-                return NotFound("Gönderi bulunamadı.");
+                return NotFound(new { Mesaj = "Gönderi bulunamadı." });
 
             return Ok(result);
         }
@@ -76,23 +76,23 @@ namespace CargoTracking.Controllers
         public async Task<IActionResult> AddMovement(string trackingNumber, ShipmentMovementCreateDTO dto)
         {
             if (!ShipmentStatuses.MovementStatuses.Contains(dto.Status))
-                return BadRequest("Geçersiz durum. Geçerli değerler: "
-                    + string.Join(", ", ShipmentStatuses.MovementStatuses));
+                return BadRequest(new { Mesaj = "Geçersiz durum. Geçerli değerler: "
+                    + string.Join(", ", ShipmentStatuses.MovementStatuses) });
 
             if (dto.Status == ShipmentStatuses.AtBranch && dto.BranchId == null)
-                return BadRequest("AtBranch durumu için BranchId zorunludur.");
+                return BadRequest(new { Mesaj = "AtBranch durumu için BranchId zorunludur." });
 
             var shipment = await _context.Shipments
                 .FirstOrDefaultAsync(s => s.TrackingNumber == trackingNumber);
             if (shipment == null)
-                return NotFound("Gönderi bulunamadı.");
+                return NotFound(new { Mesaj = "Gönderi bulunamadı." });
 
             if (shipment.CurrentStatus == ShipmentStatuses.Delivered)
-                return Conflict("Teslim edilmiş gönderiye hareket eklenemez.");
+                return Conflict(new { Mesaj = "Teslim edilmiş gönderiye hareket eklenemez." });
 
             if (dto.BranchId.HasValue
                 && !await _context.Branches.AnyAsync(b => b.Id == dto.BranchId.Value))
-                return BadRequest("Şube bulunamadı.");
+                return BadRequest(new { Mesaj = "Şube bulunamadı." });
 
             var now = DateTime.UtcNow;
             _context.ShipmentMovements.Add(new ShipmentMovement
