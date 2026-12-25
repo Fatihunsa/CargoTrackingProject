@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using CargoTracking.Data;
 using CargoTracking.Helpers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,6 +13,14 @@ namespace CargoTracking
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            // Geliştirme ortamında geçerli bir anahtar yoksa geçici bir anahtar üret.
+            // Uygulama her yeniden başladığında değişir, eski token'lar geçersiz olur.
+            if (builder.Environment.IsDevelopment() && !JwtTokenHelper.HasValidKey(builder.Configuration))
+            {
+                builder.Configuration["Jwt:Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+            }
+
             // Add services to the container.
             
             builder.Services.AddDbContext<AppDataContext>(options =>
@@ -38,7 +47,11 @@ namespace CargoTracking
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+            builder.Services.AddOpenApi(options =>
+            {
+                options.AddDocumentTransformer<BearerSecurityTransformer>();
+                options.AddOperationTransformer<BearerSecurityTransformer>();
+            });
 
             var app = builder.Build();
 
@@ -49,6 +62,11 @@ namespace CargoTracking
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+                app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "CargoTracking v1"));
+
+                // Geliştirme ortamında veritabanını oluştur ve eksik migration'ları uygula.
+                using var scope = app.Services.CreateScope();
+                scope.ServiceProvider.GetRequiredService<AppDataContext>().Database.Migrate();
             }
 
             app.UseHttpsRedirection();
