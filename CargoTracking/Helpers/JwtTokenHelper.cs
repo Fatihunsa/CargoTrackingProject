@@ -17,6 +17,9 @@ namespace CargoTracking.Helpers
             _configuration = configuration;
         }
 
+        public static bool HasValidKey(IConfiguration configuration) =>
+            Encoding.UTF8.GetByteCount(configuration["Jwt:Key"] ?? string.Empty) >= MinKeyBytes;
+
         public static SymmetricSecurityKey GetSigningKey(IConfiguration configuration)
         {
             byte[] key = Encoding.UTF8.GetBytes(configuration["Jwt:Key"] ?? string.Empty);

@@ -4,9 +4,19 @@
 
 Gerekenler: .NET 10 SDK ve SQL Server LocalDB (Visual Studio ile gelir).
 
-### 1. JWT anahtarını ekle
+### Çalıştır
 
-Anahtar depoda tutulmaz. Her geliştirici kendi bilgisayarında bir kez üretir. PowerShell'de, `CargoTracking` proje klasöründe:
+`CargoTracking.slnx` dosyasını Visual Studio'da aç ve F5'e bas. `Development` ortamında uygulama açılırken:
+
+- `CargoTrackingDb2` veritabanını oluşturur ve eksik migration'ları uygular.
+- Geçerli bir JWT anahtarı yoksa geçici bir anahtar üretir. Uygulama yeniden başlayınca eski token'lar geçersiz olur, yeniden giriş yapılır.
+- Tarayıcıda Swagger test sayfasını (`/swagger`) açar.
+
+Giriş isteyen endpoint'leri Swagger'da denemek için: `register` ile kaydol, `login` yanıtındaki `token` değerini kopyala, sayfanın üstündeki **Authorize** düğmesine yapıştır.
+
+### Kalıcı JWT anahtarı (isteğe bağlı)
+
+Anahtar depoda tutulmaz, `appsettings.json` içindeki `Jwt:Key` boş kalmalıdır. PowerShell'de, `CargoTracking` proje klasöründe:
 
 ```powershell
 $b = New-Object byte[] 48
@@ -14,24 +24,7 @@ $b = New-Object byte[] 48
 dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String($b))
 ```
 
-Anahtar en az 32 karakter olmalıdır. Eksik ya da kısaysa uygulama açılışta hata verip durur. `appsettings.json` içindeki `Jwt:Key` boş kalmalıdır.
-
-User-secrets yalnızca `Development` ortamında okunur. Sunucuda anahtarı `Jwt__Key` ortam değişkeniyle ver.
-
-### 2. Veritabanını güncelle
-
-```powershell
-dotnet tool install --global dotnet-ef --version 10.0.16
-dotnet ef database update
-```
-
-Visual Studio'da Package Manager Console'dan `Update-Database` da aynı işi yapar.
-
-### 3. Çalıştır
-
-```powershell
-dotnet run --launch-profile https
-```
+Sunucuda anahtarı `Jwt__Key` ortam değişkeniyle ver (en az 32 karakter), yoksa uygulama açılmaz. Migration'lar da sunucuda otomatik uygulanmaz.
 
 ## Kayıt ve giriş
 
