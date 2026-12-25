@@ -1,7 +1,23 @@
 @CargoTracking_HostAddress = http://localhost:5203
 
-GET {{CargoTracking_HostAddress}}/weatherforecast/
-Accept: application/json
+### Kayıt
+POST {{CargoTracking_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "ornek",
+  "email": "ornek@example.com",
+  "password": "OrnekSifre123"
+}
+
+### Giriş
+POST {{CargoTracking_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ornek@example.com",
+  "password": "OrnekSifre123"
+}
 
 ###
 
