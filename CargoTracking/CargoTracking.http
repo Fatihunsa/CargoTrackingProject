@@ -4,3 +4,36 @@ GET {{CargoTracking_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+@Token = 
+@TrackingNumber = 
+
+### Gönderi oluştur (giriş gerekir)
+POST {{CargoTracking_HostAddress}}/api/shipments
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "senderName": "Ayşe Yılmaz",
+  "receiverName": "Mehmet Demir",
+  "receiverAddress": "Atatürk Cad. No: 1 Çankaya",
+  "originCityId": 1,
+  "destinationCityId": 2
+}
+
+### Takip numarasıyla sorgula (giriş gerekmez)
+GET {{CargoTracking_HostAddress}}/api/shipments/{{TrackingNumber}}
+Accept: application/json
+
+### Hareket ekle ve durumu güncelle (Admin)
+POST {{CargoTracking_HostAddress}}/api/shipments/{{TrackingNumber}}/movements
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "status": "AtBranch",
+  "locationInfo": "Ankara Çankaya Şubesi",
+  "branchId": 1
+}
+
+###
