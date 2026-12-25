@@ -41,3 +41,15 @@ dotnet run --launch-profile https
 | `POST /api/auth/login` | `email`, `password` | 200 ve `token`, bilgiler yanlışsa 401 |
 
 Giriş isteyen endpoint'lere token'ı `Authorization: Bearer <token>` başlığıyla gönder. Token 60 dakika geçerlidir (`Jwt:ExpiryInMinutes`). Örnek istekler `CargoTracking/CargoTracking.http` dosyasındadır.
+
+## Gönderiler
+
+| İstek | Kim kullanabilir | Yanıt |
+|---|---|---|
+| `POST /api/shipments` | Giriş yapmış her kullanıcı | 201 ve takip numarası |
+| `GET /api/shipments/{trackingNumber}` | Herkes | 200, gönderi yoksa 404 |
+| `POST /api/shipments/{trackingNumber}/movements` | `Admin` | 200, gönderi teslim edilmişse 409 |
+
+Hareket durumları: `InTransit`, `AtBranch` (`branchId` zorunlu), `OutForDelivery`, `Delivered`.
+
+Gönderi oluşturmak için `Cities` tablosunda çıkış ve varış şehirleri kayıtlı olmalıdır.
